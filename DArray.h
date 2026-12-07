@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <stdbool.h>
 
-#define DEBUGGING
+// #define DEBUGGING
 
 #ifdef DEBUGGING
     #define DARR_LOG(fmt, ...) printf(fmt, ##__VA_ARGS__)
@@ -30,13 +30,13 @@ void* DArr_resize(DArray_t* DArray_t, uint size);
 int DArr_expand(DArray_t* DArray_t);
 int DArr_collapse(DArray_t* DArray_t, uint size);
 
-int DArr_insert(DArray_t* darray, void* item);
-int DArr_set_idx(DArray_t* darray, void* src, uint idx);
+int DArr_insert(DArray_t* darray, const void* src);
+int DArr_set_idx(DArray_t* darray, const void* src, uint idx);
 
 int DArr_pop(DArray_t* darray);
 int DArr_remove(DArray_t* darray, uint idx);
 
-void DArr_get_value(DArray_t* darray, uint idx, void* dist);
+void DArr_get_value(const DArray_t* darray, uint idx, void* dist);
 void DArr_free(DArray_t* darray);
 
 #endif

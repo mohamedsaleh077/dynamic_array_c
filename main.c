@@ -7,7 +7,7 @@ void print_arr(DArray_t* my_arr)
     if(my_arr == NULL){
         return;
     }
-    
+
     printf("[ ");
     for(uint i = 0; i < my_arr->nmemb; i++){
         char tmp;
@@ -24,7 +24,7 @@ void print_arr(DArray_t* my_arr)
 
 int main(void)
 {
-    DArray_t* my_arr = DArr_new(sizeof(char), 0);
+    DArray_t* my_arr = DArr_new(sizeof(char), 1);
     
     char a = 'a', b = 'd', c = 'x', d = 'z', e = 'y';
 

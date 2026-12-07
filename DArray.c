@@ -96,10 +96,10 @@ int DArr_collapse(DArray_t* darray, uint size)
     return 0;
 }
 
-int DArr_insert(DArray_t* darray, void* src)
+int DArr_insert(DArray_t* darray, const void* src)
 {
-    if(darray == NULL) {
-        DARR_LOG("DArray_t cannot be null\n");
+    if(darray == NULL || src == NULL) {
+        DARR_LOG("DArray_t or src cannot be null\n");
         return 2;
     }
 
@@ -110,7 +110,7 @@ int DArr_insert(DArray_t* darray, void* src)
         }
     }
     
-    void* dist = darray->array + (darray->filled * darray->smemb);
+    void* dist = (char* )darray->array + (darray->filled * darray->smemb);
     memcpy(dist, src, darray->smemb);
     
     darray->filled++;
@@ -118,10 +118,10 @@ int DArr_insert(DArray_t* darray, void* src)
     return 0;
 }
 
-int DArr_set_idx(DArray_t* darray, void* src, uint idx)
+int DArr_set_idx(DArray_t* darray, const void* src, uint idx)
 {
-    if(darray == NULL) {
-        DARR_LOG("DArray_t cannot be null\n");
+    if(darray == NULL || src == NULL) {
+        DARR_LOG("DArray_t or src cannot be null\n");
         return 2;
     }
 
@@ -130,7 +130,7 @@ int DArr_set_idx(DArray_t* darray, void* src, uint idx)
         return 3;
     }
 
-    void* dist = darray->array + (idx * darray->smemb);
+    void* dist = (char *)darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
 
     if(idx >= darray->filled){
@@ -149,7 +149,7 @@ int DArr_pop(DArray_t* darray)
 
     if(darray->filled == 0) return 0;
 
-    void* dist = darray->array + ((darray->filled - 1) * darray->smemb);
+    void* dist = (char *)darray->array + ((darray->filled - 1) * darray->smemb);
     memset(dist, 0, darray->smemb);
 
     darray->filled--;
@@ -164,12 +164,12 @@ int DArr_remove(DArray_t* darray, uint idx)
         return 2;
     }
 
-    if(idx > darray->nmemb || idx == darray->filled){
+    if(idx >= darray->nmemb){
         DARR_LOG("index is greater than the maximum size, removal aborted\n");
         return 3;
     }
 
-    if(idx > darray->filled){
+    if(idx >= darray->filled){
         DARR_LOG("This index is already free\n");
         return 0;
     }
@@ -180,8 +180,8 @@ int DArr_remove(DArray_t* darray, uint idx)
     }
 
     if(idx < darray->filled){
-        void* src = darray->array + ((idx + 1) * darray->smemb);
-        void* dist = darray->array + (idx * darray->smemb);
+        void* src = (char *)darray->array + ((idx + 1) * darray->smemb);
+        void* dist = (char *)darray->array + (idx * darray->smemb);
         size_t s = (darray->filled - (idx + 1)) * darray->smemb;
         memmove(dist, src, s);
         DArr_pop(darray);
@@ -190,14 +190,19 @@ int DArr_remove(DArray_t* darray, uint idx)
     return 0;
 }
 
-void DArr_get_value(DArray_t* darray, uint idx, void* dist)
+void DArr_get_value(const DArray_t* darray, uint idx, void* dist)
 {
     if(darray == NULL || dist == NULL){
-        DARR_LOG("DArray  or dist can not be NULL");
+        DARR_LOG("DArray  or dist can not be NULL\n");
         return;
     }
 
-    void* src = darray->array + (idx * darray->smemb);
+    if(idx >= darray->nmemb){
+        DARR_LOG("out of bounds\n");
+        return;
+    }
+
+    void* src = (char* )darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
 }
 
