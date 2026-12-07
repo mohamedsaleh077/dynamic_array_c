@@ -5,24 +5,17 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#ifdef DEBUGGING
-    #define LOG(fmt, ...) printf(fmt, ##__VA_ARGS__)
-#else
-    #define LOG(fmt, ...) ((void)0)
-#endif
-
-
 DArray_t* DArr_new(size_t smemb, uint nmemb){
     DArray_t* darray = calloc(1, sizeof(DArray_t));
 
     if(darray == NULL) {
-        LOG("Failed to allocate a new instance.");
+        DARR_LOG("Failed to allocate a new instance.\n");
         return NULL;
     }
 
     darray->array = calloc(nmemb, smemb);
     if(darray->array == NULL){
-        LOG("Failed to allocate the array, freeing the instance.");
+        DARR_LOG("Failed to allocate the array, freeing the instance.\n");
         free(darray);
         darray = NULL;
         return NULL;
@@ -38,11 +31,10 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
 void* DArr_resize(DArray_t* darray, uint size)
 {
     size_t new_size = size * darray->smemb;
-    if(new_size == 0) new_size = 2;
     void* new_arr = realloc(darray->array, new_size);
 
     if(new_arr == NULL){
-        LOG("Failed to reallocate the array. out of memory");
+        DARR_LOG("Failed to reallocate the array. out of memory\n");
         return NULL;
     }
 
@@ -52,8 +44,12 @@ void* DArr_resize(DArray_t* darray, uint size)
 int DArr_expand(DArray_t* darray)
 {
     if (darray == NULL) {
-        LOG("DArray_t cannot be NULL");
+        DARR_LOG("DArray_t cannot be NULL\n");
         return 2;
+    }
+
+    if(darray->nmemb == 0){
+        darray->nmemb = 1;
     }
 
     void* new_arr = DArr_resize(darray, darray->nmemb * 2);
@@ -68,12 +64,12 @@ int DArr_expand(DArray_t* darray)
 int DArr_collapse(DArray_t* darray, uint size)
 {
     if(darray == NULL) {
-        LOG("DArray_t cannot be null");
+        DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
 
     if(darray->nmemb == 0) {
-        LOG("n members of this array is zero, we can not collapse anymore!");
+        DARR_LOG("n members of this array is zero, we can not collapse anymore!\n");
         return 3;
     }
 
@@ -90,20 +86,20 @@ int DArr_collapse(DArray_t* darray, uint size)
 int DArr_insert(DArray_t* darray, void* src)
 {
     if(darray == NULL) {
-        LOG("DArray_t cannot be null");
+        DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
 
-    if((darray->filled + 1) >= darray->nmemb){
+    if((darray->filled + 1) > darray->nmemb){
         if(DArr_expand(darray) != 0) {
-            LOG("Failed to insert, no enough space!");
+            DARR_LOG("Failed to insert, no enough space!\n");
             return 1;
         }
     }
-
+    
     void* dist = darray->array + (darray->filled * darray->smemb);
     memcpy(dist, src, darray->smemb);
-
+    
     darray->filled++;
 
     return 0;
@@ -112,12 +108,12 @@ int DArr_insert(DArray_t* darray, void* src)
 int DArr_set_idx(DArray_t* darray, void* src, uint idx)
 {
     if(darray == NULL) {
-        LOG("DArray_t cannot be null");
+        DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
 
     if(idx > darray->nmemb){
-        LOG("Failed to insert, index doesn't exists!");
+        DARR_LOG("Failed to insert, index doesn't exists!\n");
         return 3;
     }
 
@@ -132,7 +128,7 @@ int DArr_set_idx(DArray_t* darray, void* src, uint idx)
 int DArr_pop(DArray_t* darray)
 {
     if(darray == NULL) {
-        LOG("DArray_t cannot be null");
+        DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
 
@@ -147,17 +143,17 @@ int DArr_pop(DArray_t* darray)
 int DArr_remove(DArray_t* darray, uint idx)
 {
     if(darray == NULL) {
-        LOG("DArray_t cannot be null");
+        DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
 
     if(idx > darray->nmemb){
-        LOG("index is greater than the maximum size, removal aborted");
+        DARR_LOG("index is greater than the maximum size, removal aborted\n");
         return 3;
     }
 
     if(idx > darray->filled){
-        LOG("This index is already free");
+        DARR_LOG("This index is already free\n");
         return 0;
     }
 
@@ -170,7 +166,7 @@ int DArr_remove(DArray_t* darray, uint idx)
     if(idx < darray->filled){
         void* src = darray->array + ((idx + 1) * darray->smemb);
         void* dist = darray->array + (idx * darray->smemb);
-        size_t s = (darray->filled - idx) * darray->smemb;
+        size_t s = (darray->filled - (idx + 1)) * darray->smemb;
         memcpy(dist, src, s);
     }
 

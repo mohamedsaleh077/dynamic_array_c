@@ -8,6 +8,14 @@
 #include <unistd.h>
 #include <stdbool.h>
 
+#define DEBUGGING
+
+#ifdef DEBUGGING
+    #define DARR_LOG(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#else
+    #define DARR_LOG(fmt, ...) ((void)0)
+#endif
+
 typedef struct{
     void* array; 
     uint filled; // how many members stored
