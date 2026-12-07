@@ -132,7 +132,7 @@ int DArr_pop(DArray_t* darray)
         return 2;
     }
 
-    void* dist = darray->array + (darray->filled * darray->smemb);
+    void* dist = darray->array + ((darray->filled - 1) * darray->smemb);
     memset(dist, 0, darray->smemb);
 
     darray->filled--;
@@ -147,7 +147,7 @@ int DArr_remove(DArray_t* darray, uint idx)
         return 2;
     }
 
-    if(idx > darray->nmemb){
+    if(idx > darray->nmemb || idx == darray->filled){
         DARR_LOG("index is greater than the maximum size, removal aborted\n");
         return 3;
     }
@@ -157,8 +157,7 @@ int DArr_remove(DArray_t* darray, uint idx)
         return 0;
     }
 
-    
-    if(idx == darray->filled){
+    if(idx == (darray->filled - 1)){
         DArr_pop(darray);
         return 0;
     }
@@ -168,6 +167,7 @@ int DArr_remove(DArray_t* darray, uint idx)
         void* dist = darray->array + (idx * darray->smemb);
         size_t s = (darray->filled - (idx + 1)) * darray->smemb;
         memcpy(dist, src, s);
+        DArr_pop(darray);
     }
 
     return 0;
