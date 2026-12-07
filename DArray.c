@@ -6,6 +6,11 @@
 #include <stdbool.h>
 
 DArray_t* DArr_new(size_t smemb, uint nmemb){
+    if(nmemb <= 0 || smemb <= 0){
+        DARR_LOG("Can't create a new instance with size less than 1.\n");
+        return NULL;
+    }
+
     DArray_t* darray = calloc(1, sizeof(DArray_t));
 
     if(darray == NULL) {
@@ -13,12 +18,8 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
         return NULL;
     }
     
-    if(nmemb <= 0){
-        DARR_LOG("Can't create a new instance with size less than 1.\n");
-        return NULL;
-    }
-
     darray->array = calloc(nmemb, smemb);
+
     if(darray->array == NULL){
         DARR_LOG("Failed to allocate the array, freeing the instance.\n");
         free(darray);
@@ -28,12 +29,18 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
 
     darray->filled = 0;
     darray->smemb = smemb;
+    darray->nmemb = nmemb;
 
     return darray;
 }
 
 void* DArr_resize(DArray_t* darray, uint size)
 {
+    if (darray == NULL) {
+        DARR_LOG("DArray_t cannot be NULL\n");
+        return NULL;
+    }
+
     if(size == 0){
         DARR_LOG("Filed to resize not nothing!");
         return NULL;
@@ -183,6 +190,11 @@ int DArr_remove(DArray_t* darray, uint idx)
 
 void DArr_get_value(DArray_t* darray, uint idx, void* dist)
 {
+    if(darray == NULL){
+        DARR_LOG("DArray can not be NULL");
+        return;
+    }
+
     void* src = darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
 }
