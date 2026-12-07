@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-DArray_t* DArr_new(size_t smemb, uint nmemb){
+DArray_t* DArr_new(size_t nmemb, size_t smemb){
     if(nmemb <= 0 || smemb <= 0){
         DARR_LOG("Can't create a new instance with size less than 1.\n");
         return NULL;
@@ -34,7 +34,7 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
     return darray;
 }
 
-void* DArr_resize(DArray_t* darray, uint size)
+void* DArr_resize(DArray_t* darray, size_t size)
 {
     if (darray == NULL) {
         DARR_LOG("DArray_t cannot be NULL\n");
@@ -74,11 +74,16 @@ int DArr_expand(DArray_t* darray)
     return 0;
 }
 
-int DArr_collapse(DArray_t* darray, uint size)
+int DArr_collapse(DArray_t* darray, size_t size)
 {
     if(darray == NULL) {
         DARR_LOG("DArray_t cannot be null\n");
         return 2;
+    }
+
+    if(size >= darray->nmemb){
+        DARR_LOG("cannot collapse to be equal or larger than it is!");
+        return 1;
     }
 
     if(size <= 0) {
@@ -104,9 +109,9 @@ int DArr_insert(DArray_t* darray, const void* src)
     }
 
     if((darray->filled + 1) > darray->nmemb){
-        if(DArr_expand(darray) != 0) {
-            DARR_LOG("Failed to insert, no enough space!\n");
-            return 1;
+        int err = DArr_expand(darray);
+        if(err != 0){
+            return err;
         }
     }
     
@@ -118,7 +123,7 @@ int DArr_insert(DArray_t* darray, const void* src)
     return 0;
 }
 
-int DArr_set_idx(DArray_t* darray, const void* src, uint idx)
+int DArr_set_idx(DArray_t* darray, const void* src, size_t idx)
 {
     if(darray == NULL || src == NULL) {
         DARR_LOG("DArray_t or src cannot be null\n");
@@ -154,10 +159,14 @@ int DArr_pop(DArray_t* darray)
 
     darray->filled--;
 
+    if(darray->filled <= (darray->nmemb / 4)){
+        DArr_collapse(darray, (darray->nmemb / 2) == 0 ? 1 : (darray->nmemb / 2));
+    }
+
     return 0;
 }
 
-int DArr_remove(DArray_t* darray, uint idx)
+int DArr_remove(DArray_t* darray, size_t idx)
 {
     if(darray == NULL) {
         DARR_LOG("DArray_t cannot be null\n");
@@ -190,20 +199,22 @@ int DArr_remove(DArray_t* darray, uint idx)
     return 0;
 }
 
-void DArr_get_value(const DArray_t* darray, uint idx, void* dist)
+int DArr_get_value(const DArray_t* darray, size_t idx, void* dist)
 {
     if(darray == NULL || dist == NULL){
         DARR_LOG("DArray  or dist can not be NULL\n");
-        return;
+        return 2;
     }
 
     if(idx >= darray->nmemb){
         DARR_LOG("out of bounds\n");
-        return;
+        return 3;
     }
 
     void* src = (char* )darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
+
+    return 0;
 }
 
 void DArr_free(DArray_t* darray)
