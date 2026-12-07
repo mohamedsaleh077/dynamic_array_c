@@ -112,7 +112,7 @@ int DArr_set_idx(DArray_t* darray, void* src, uint idx)
         return 2;
     }
 
-    if(idx > darray->nmemb){
+    if(idx >= darray->nmemb){
         DARR_LOG("Failed to insert, index doesn't exists!\n");
         return 3;
     }
@@ -120,7 +120,9 @@ int DArr_set_idx(DArray_t* darray, void* src, uint idx)
     void* dist = darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
 
-    darray->filled++;
+    if(idx > darray->filled){
+        darray->filled = idx + 1;
+    }
 
     return 0;
 }
