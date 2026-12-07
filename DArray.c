@@ -133,7 +133,7 @@ int DArr_set_idx(DArray_t* darray, void* src, uint idx)
     void* dist = darray->array + (idx * darray->smemb);
     memcpy(dist, src, darray->smemb);
 
-    if(idx > darray->filled){
+    if(idx >= darray->filled){
         darray->filled = idx + 1;
     }
 
@@ -146,6 +146,8 @@ int DArr_pop(DArray_t* darray)
         DARR_LOG("DArray_t cannot be null\n");
         return 2;
     }
+
+    if(darray->filled == 0) return 0;
 
     void* dist = darray->array + ((darray->filled - 1) * darray->smemb);
     memset(dist, 0, darray->smemb);
@@ -181,7 +183,7 @@ int DArr_remove(DArray_t* darray, uint idx)
         void* src = darray->array + ((idx + 1) * darray->smemb);
         void* dist = darray->array + (idx * darray->smemb);
         size_t s = (darray->filled - (idx + 1)) * darray->smemb;
-        memcpy(dist, src, s);
+        memmove(dist, src, s);
         DArr_pop(darray);
     }
 
@@ -190,8 +192,8 @@ int DArr_remove(DArray_t* darray, uint idx)
 
 void DArr_get_value(DArray_t* darray, uint idx, void* dist)
 {
-    if(darray == NULL){
-        DARR_LOG("DArray can not be NULL");
+    if(darray == NULL || dist == NULL){
+        DARR_LOG("DArray  or dist can not be NULL");
         return;
     }
 
