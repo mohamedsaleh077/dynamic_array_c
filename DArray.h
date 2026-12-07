@@ -18,7 +18,7 @@
 
 typedef struct{
     void* array; 
-    uint filled; // how many members stored
+    uint filled; // the next index to store in, last used point
     uint nmemb; // number of members (capcity)
     size_t smemb; // size of members (size of each member)
 } DArray_t; // Dynamic Array

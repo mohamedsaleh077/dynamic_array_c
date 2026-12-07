@@ -12,6 +12,11 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
         DARR_LOG("Failed to allocate a new instance.\n");
         return NULL;
     }
+    
+    if(nmemb <= 0){
+        DARR_LOG("Can't create a new instance with size less than 1.\n");
+        return NULL;
+    }
 
     darray->array = calloc(nmemb, smemb);
     if(darray->array == NULL){
@@ -22,7 +27,6 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
     }
 
     darray->filled = 0;
-    darray->nmemb = nmemb;
     darray->smemb = smemb;
 
     return darray;
@@ -30,7 +34,13 @@ DArray_t* DArr_new(size_t smemb, uint nmemb){
 
 void* DArr_resize(DArray_t* darray, uint size)
 {
+    if(size == 0){
+        DARR_LOG("Filed to resize not nothing!");
+        return NULL;
+    }
+
     size_t new_size = size * darray->smemb;
+
     void* new_arr = realloc(darray->array, new_size);
 
     if(new_arr == NULL){
@@ -46,10 +56,6 @@ int DArr_expand(DArray_t* darray)
     if (darray == NULL) {
         DARR_LOG("DArray_t cannot be NULL\n");
         return 2;
-    }
-
-    if(darray->nmemb == 0){
-        darray->nmemb = 1;
     }
 
     void* new_arr = DArr_resize(darray, darray->nmemb * 2);
@@ -68,8 +74,8 @@ int DArr_collapse(DArray_t* darray, uint size)
         return 2;
     }
 
-    if(darray->nmemb == 0) {
-        DARR_LOG("n members of this array is zero, we can not collapse anymore!\n");
+    if(size <= 0) {
+        DARR_LOG("You can not make something of nothing! free the array if you want\n");
         return 3;
     }
 
